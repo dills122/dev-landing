@@ -60,11 +60,12 @@ const structuredData = {
       <p class="section-kicker">Writing</p>
       <h1 id="blog-title">Technical notes and ramblings.</h1>
       <p>
-        Markdown-based posts for technical reviews, overviews, tutorials, and
-        loose notes from work across frontend systems and financial products.
+        Technical reviews, tutorials, and loose notes from my work across
+        frontend systems and financial products.
       </p>
     </div>
 
+    {posts.length === 0 && <p>No posts yet. Check back for future writing.</p>}
     <div class="post-list">
       {
         posts.map((post) => (

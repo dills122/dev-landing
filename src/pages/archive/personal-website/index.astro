@@ -43,7 +43,8 @@ const hashingCode = `static string Hash(string input, string salt)
     style={`--archive-texture: url("${imageBase}stardust.png")`}
   >
     <section class="legacy-title">
-      <nav class="legacy-social" aria-label="Archived social links">
+      <nav class="legacy-social" aria-label="Archive navigation">
+        <a href={base}>Current site</a>
         <a href="https://github.com/dills122">GitHub</a>
         <a href="https://www.linkedin.com/in/dssteele122/">LinkedIn</a>
         <a href="https://stackoverflow.com/users/4962223/dylan-steele"
@@ -266,6 +267,11 @@ const hashingCode = `static string Hash(string input, string salt)
     font-size: 0.78rem;
     padding: 0.35rem 0.55rem;
     text-decoration: none;
+  }
+
+  .legacy-social a:hover {
+    background: var(--legacy-cyan);
+    color: var(--legacy-dark);
   }
 
   .legacy-title-card {
