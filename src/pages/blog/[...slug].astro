@@ -123,7 +123,7 @@ const structuredData = {
     const copyLabel = "Copy";
     const copiedLabel = "Copied";
 
-    document.querySelectorAll(".post-body pre").forEach((pre) => {
+    document.querySelectorAll(".post-body pre").forEach((pre, index) => {
       if (!(pre instanceof HTMLElement)) return;
 
       const code = pre.querySelector("code");
@@ -136,9 +136,35 @@ const structuredData = {
       button.className = "copy-code-button";
       button.type = "button";
       button.textContent = copyLabel;
+      const blockLabel = `code block ${index + 1}`;
+      button.setAttribute("aria-label", `Copy ${blockLabel}`);
+      pre.tabIndex = 0;
+      pre.setAttribute("role", "region");
+      pre.setAttribute("aria-label", blockLabel);
+
+      const status = document.createElement("span");
+      status.className = "visually-hidden";
+      status.setAttribute("role", "status");
+      let feedbackTimer = 0;
+      const showFeedback = (copied: boolean) => {
+        window.clearTimeout(feedbackTimer);
+        button.textContent = copied ? copiedLabel : "Failed";
+        button.setAttribute(
+          "aria-label",
+          `${button.textContent}: ${blockLabel}`,
+        );
+        status.textContent = copied
+          ? `${blockLabel} copied.`
+          : `Could not copy ${blockLabel}.`;
+        feedbackTimer = window.setTimeout(() => {
+          button.textContent = copyLabel;
+          button.setAttribute("aria-label", `Copy ${blockLabel}`);
+          status.textContent = "";
+        }, 1400);
+      };
 
       pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.append(button, pre);
+      wrapper.append(button, pre, status);
 
       button.addEventListener("click", async () => {
         const text = code.textContent ?? "";
@@ -149,10 +175,7 @@ const structuredData = {
           } else {
             throw new Error("Clipboard API unavailable");
           }
-          button.textContent = copiedLabel;
-          window.setTimeout(() => {
-            button.textContent = copyLabel;
-          }, 1400);
+          showFeedback(true);
         } catch {
           const textArea = document.createElement("textarea");
           textArea.value = text;
@@ -169,10 +192,8 @@ const structuredData = {
           ).execCommand;
           const copied = execCopy ? execCopy.call(document, "copy") : false;
           textArea.remove();
-          button.textContent = copied ? copiedLabel : "Failed";
-          window.setTimeout(() => {
-            button.textContent = copyLabel;
-          }, 1400);
+          button.focus();
+          showFeedback(copied);
         }
       });
     });

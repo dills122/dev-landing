@@ -46,7 +46,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort(
   type={type}
 >
   <SiteHeader />
-  <main id="content" class="blog-shell">
+  <main id="content" tabindex="-1" class="blog-shell">
     <slot />
   </main>
   <footer class="site-footer" aria-label="Blog footer">
