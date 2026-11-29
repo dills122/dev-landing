@@ -81,6 +81,10 @@ const structuredData = {
       <a class="back-link" href={`${base}blog/`}>All writing</a>
       <p class="section-kicker">Tag</p>
       <h1 id="tag-title">{tag}</h1>
+      <p>
+        {posts.length}
+        {posts.length === 1 ? "post" : "posts"} with this tag.
+      </p>
     </div>
 
     <div class="post-list">
@@ -97,6 +101,24 @@ const structuredData = {
               <a href={`${base}blog/${post.id}/`}>{post.data.title}</a>
             </h2>
             <p>{post.data.description}</p>
+            {post.data.tags.some(
+              (postTag) => slugifyTag(postTag) !== slugifyTag(tag),
+            ) && (
+              <ul
+                class="tag-list"
+                aria-label={`Other tags for ${post.data.title}`}
+              >
+                {post.data.tags
+                  .filter((postTag) => slugifyTag(postTag) !== slugifyTag(tag))
+                  .map((postTag) => (
+                    <li>
+                      <a href={`${base}blog/tags/${slugifyTag(postTag)}/`}>
+                        {postTag}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            )}
           </article>
         ))
       }

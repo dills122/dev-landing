@@ -17,6 +17,28 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const readingMinutes = Math.max(
+  1,
+  Math.ceil((post.body?.match(/\S+/g)?.length ?? 0) / 200),
+);
+const otherPosts = (await getCollection("blog")).filter(
+  (entry) => !entry.data.draft && entry.id !== post.id,
+);
+const relatedPosts = otherPosts
+  .map((entry) => ({
+    entry,
+    matches: entry.data.tags.filter(
+      (tag) => tag !== "dills122" && post.data.tags.includes(tag),
+    ).length,
+  }))
+  .filter(({ matches }) => matches > 0)
+  .sort(
+    (a, b) =>
+      b.matches - a.matches ||
+      b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf() ||
+      a.entry.id.localeCompare(b.entry.id),
+  )
+  .slice(0, 3);
 const tocHeadings = headings.filter(
   (heading) => heading.depth >= 2 && heading.depth <= 3,
 );
@@ -80,6 +102,7 @@ const structuredData = {
           {formatDate(post.data.pubDate)}
         </time>
         <span>{post.data.type}</span>
+        <span class="reading-time">{readingMinutes} min read</span>
       </div>
       <h1>{post.data.title}</h1>
       <p>{post.data.description}</p>
@@ -117,6 +140,23 @@ const structuredData = {
     <div class="post-body">
       <Content />
     </div>
+    <nav class="post-end" aria-label="Continue reading">
+      {
+        relatedPosts.length > 0 && (
+          <>
+            <h2>Related writing</h2>
+            <ul>
+              {relatedPosts.map(({ entry }) => (
+                <li>
+                  <a href={`${base}blog/${entry.id}/`}>{entry.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a class="back-link" href={`${base}blog/`}>All writing</a>
+    </nav>
   </article>
 
   <script>
@@ -169,6 +209,7 @@ const structuredData = {
           ).execCommand;
           const copied = execCopy ? execCopy.call(document, "copy") : false;
           textArea.remove();
+          button.focus();
           button.textContent = copied ? copiedLabel : "Failed";
           window.setTimeout(() => {
             button.textContent = copyLabel;
@@ -178,3 +219,42 @@ const structuredData = {
     });
   </script>
 </BlogLayout>
+
+<style>
+  .post-meta .reading-time {
+    color: var(--text-subtle);
+  }
+
+  .post-body > :global(p),
+  .post-body > :global(ul),
+  .post-body > :global(ol),
+  .post-body > :global(blockquote) {
+    max-width: 74ch;
+  }
+
+  .post-body :global(.code-block) {
+    display: grid;
+    min-width: 0;
+    padding-block-start: 0.5rem;
+  }
+
+  .post-body :global(.copy-code-button) {
+    position: static;
+    justify-self: end;
+    margin-inline-end: 0.55rem;
+  }
+
+  .post-end {
+    display: grid;
+    gap: 1rem;
+    max-width: 74ch;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.5rem;
+  }
+
+  .post-end ul {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+  }
+</style>
