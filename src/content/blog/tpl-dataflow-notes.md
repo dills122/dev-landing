@@ -1,6 +1,6 @@
 ---
 title: "TPL Dataflow Library Introduction"
-description: "Introduction to Microsoft's TPL Dataflow library."
+description: "An introduction to Microsoft’s TPL Dataflow library for concurrent .NET workflows, covering producer-consumer pipelines, processing blocks, and buffering."
 pubDate: 2019-01-09
 type: tutorial
 tags:
@@ -29,11 +29,11 @@ Another good analogy for TPL is building with Legos, each TPL block is like a Le
 
 When data is passed to the head block, transporting is blocked until the block is marked as complete, which kicks off the processing. This same flow continues throughout each block until all data has been processed. In TPL this is called `CompletionPropagation` and this option signals that each block must ensure completion before sending the data to the next block. However, there are a few exceptions to this rule when working with certain block types.
 
-For a more detailed explanation, [this Channel 9 video](https://channel9.msdn.com/Shows/Going+Deep/Stephen-Toub-Inside-TPL-Dataflow) has one of the major architects of TPL going over the inner workings of the library.
+For a more detailed explanation, see the [TPL Dataflow programming model](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/dataflow-task-parallel-library#programming-model) on Microsoft Learn.
 
 ## Block Types
 
-TPL has a variety of different block types, but we'll only go over the most commonly used blocks. For a full list and description checkout the [Microsoft documentation](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/dataflow-task-parallel-library#predefined-dataflow-block-types). Blocks can be split up into two different categories, processing and transporting blocks with one exception: the Action Block, which is more of a dead-end block since it only accepts input.
+TPL has a variety of different block types, but we'll only go over the most commonly used blocks. For a full list and description, check out the [Microsoft documentation](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/dataflow-task-parallel-library#predefined-dataflow-block-types). Blocks can be split up into two different categories, processing and transporting blocks with one exception: the Action Block, which is more of a dead-end block since it only accepts input.
 
 > Block I/O accepts tuples.
 

@@ -37,12 +37,14 @@ const hashingCode = `static string Hash(string input, string salt)
 >
   <main
     id="content"
+    tabindex="-1"
     class="archive-site"
     aria-labelledby="archive-title"
     style={`--archive-texture: url("${imageBase}stardust.png")`}
   >
     <section class="legacy-title">
-      <nav class="legacy-social" aria-label="Archived social links">
+      <nav class="legacy-social" aria-label="Archive navigation">
+        <a href={base}>Current site</a>
         <a href="https://github.com/dills122">GitHub</a>
         <a href="https://www.linkedin.com/in/dssteele122/">LinkedIn</a>
         <a href="https://stackoverflow.com/users/4962223/dylan-steele"
@@ -125,14 +127,14 @@ const hashingCode = `static string Hash(string input, string salt)
           </div>
           <div class="legacy-image-grid">
             <img
-              src={`${imageBase}manage-yty-graphic.png`}
+              src={`${imageBase}manage-yty-graphic.webp`}
               alt="Archived year-to-year report graphic screenshot"
               width="1114"
               height="664"
               loading="lazy"
             />
             <img
-              src={`${imageBase}rule-creator.png`}
+              src={`${imageBase}rule-creator.webp`}
               alt="Archived rule creator screenshot"
               width="1110"
               height="694"
@@ -151,7 +153,7 @@ const hashingCode = `static string Hash(string input, string salt)
             </p>
           </div>
           <img
-            src={`${imageBase}calculator.png`}
+            src={`${imageBase}calculator.webp`}
             alt="Archived calculator screenshot"
             width="647"
             height="431"
@@ -202,7 +204,10 @@ const hashingCode = `static string Hash(string input, string salt)
             The old page described a WebForms replacement for Windows Task
             Scheduler using Quartz.NET, persisted tasks, and URL-triggered jobs.
           </p>
-          <pre><code>{schedulerCode}</code></pre>
+          <pre
+            tabindex="0"
+            role="region"
+            aria-label="Quartz.NET scheduling code"><code>{schedulerCode}</code></pre>
         </article>
 
         <article id="hashing" class="legacy-panel">
@@ -212,7 +217,10 @@ const hashingCode = `static string Hash(string input, string salt)
             The archived code example hashed a password plus random salt using
             SHA-512, then checked a second input against the generated hash.
           </p>
-          <pre><code>{hashingCode}</code></pre>
+          <pre
+            tabindex="0"
+            role="region"
+            aria-label="Hashing code"><code>{hashingCode}</code></pre>
         </article>
       </div>
     </section>
@@ -228,7 +236,7 @@ const hashingCode = `static string Hash(string input, string salt)
 
     min-height: 100vh;
     background:
-      linear-gradient(rgba(99, 98, 106, 0.82), rgba(99, 98, 106, 0.82)),
+      linear-gradient(rgba(71, 70, 78, 0.9), rgba(71, 70, 78, 0.9)),
       var(--archive-texture);
     color: #111;
   }
@@ -259,6 +267,11 @@ const hashingCode = `static string Hash(string input, string salt)
     font-size: 0.78rem;
     padding: 0.35rem 0.55rem;
     text-decoration: none;
+  }
+
+  .legacy-social a:hover {
+    background: var(--legacy-cyan);
+    color: var(--legacy-dark);
   }
 
   .legacy-title-card {
@@ -431,10 +444,25 @@ const hashingCode = `static string Hash(string input, string salt)
   }
 
   .mortgage-form input {
-    border: 1px solid #bcbcbc;
+    min-inline-size: 0;
+    border: 1px solid #757575;
     border-radius: 4px;
+    background: #fff;
     color: #111;
     padding: 0.55rem 0.65rem;
+  }
+
+  .mortgage-form input::placeholder {
+    color: #595959;
+  }
+
+  .archive-site :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .legacy-sidebar a:focus-visible {
+    outline-color: #23639a;
   }
 
   .mortgage-form button {
@@ -465,11 +493,59 @@ const hashingCode = `static string Hash(string input, string salt)
     line-height: 1.55;
   }
 
+  @media print {
+    .archive-site {
+      background: white;
+    }
+
+    .legacy-title,
+    .webforms-shell {
+      min-height: 0;
+    }
+
+    .legacy-social,
+    .legacy-sidebar,
+    .mortgage-form button {
+      display: none;
+    }
+
+    .webforms-shell {
+      display: block;
+    }
+
+    .legacy-about > div,
+    .legacy-jumbotron,
+    .legacy-panel pre {
+      background: white;
+      color: black;
+    }
+
+    .legacy-about p,
+    .legacy-about li,
+    .legacy-jumbotron p,
+    .archive-kicker {
+      color: black;
+    }
+
+    .legacy-panel pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
   @media (max-width: 48rem) {
     .legacy-about,
     .webforms-shell,
     .legacy-image-grid {
       grid-template-columns: 1fr;
+    }
+
+    .legacy-social {
+      position: static;
+    }
+
+    .legacy-title {
+      gap: 1rem;
     }
 
     .legacy-sidebar {

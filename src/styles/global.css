@@ -14,7 +14,7 @@
   --bg-soft: #171d1f;
   --text: #f2f0e9;
   --text-muted: #b8b2a7;
-  --text-subtle: #847f76;
+  --text-subtle: #a39b90;
   --line: #2a3133;
   --line-strong: #3d484a;
   --accent: #b8ff6a;
@@ -54,6 +54,7 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   background:
     linear-gradient(180deg, rgba(184, 255, 106, 0.05), transparent 18rem),
@@ -80,6 +81,7 @@ body::before {
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-position: center top;
   background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 62%);
   mask-image: linear-gradient(to bottom, black, transparent 62%);
 }
 
@@ -101,7 +103,10 @@ a:hover {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible,
+pre:focus-visible,
+[role="region"][tabindex]:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
@@ -120,6 +125,15 @@ p {
 ul {
   margin: 0;
   padding: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -312,6 +326,7 @@ h1 {
   gap: 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: rgba(17, 21, 23, 0.82);
   background: color-mix(in srgb, var(--bg-raised) 82%, transparent);
   color: var(--text-muted);
   cursor: pointer;
@@ -429,13 +444,13 @@ h1 {
 .menu-panel a::before,
 .menu-label::before {
   color: var(--accent);
-  content: "~/ ";
+  content: "~/ " / "";
   opacity: 0;
   transition: opacity 120ms ease;
 }
 
 .menu-child a::before {
-  content: "./ ";
+  content: "./ " / "";
 }
 
 .menu-panel[data-state="open"] a::before,
@@ -483,6 +498,23 @@ h1 {
     steps(var(--chars), end);
 }
 
+.menu-panel[data-state="open"]:focus-within a span,
+.menu-panel[data-state="open"]:focus-within .menu-label span {
+  inline-size: auto;
+  animation: none;
+  transition: none;
+  border-inline-end: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel[data-state="open"] a span,
+  .menu-panel[data-state="open"] .menu-label span {
+    inline-size: auto;
+    animation: none;
+    border-inline-end: 0;
+  }
+}
+
 @keyframes print-link {
   to {
     inline-size: calc(var(--chars) * 1ch);
@@ -492,6 +524,7 @@ h1 {
 .blog-shell {
   width: min(100%, var(--max-width));
   min-block-size: min(42rem, calc(100vh - 8rem));
+  min-block-size: min(42rem, calc(100svh - 8rem));
   margin-inline: auto;
   padding: 2.75rem var(--space-page) 5rem;
 }
@@ -549,6 +582,7 @@ h1 {
   gap: 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: rgba(17, 21, 23, 0.72);
   background: color-mix(in srgb, var(--bg-raised) 72%, transparent);
   padding: 1rem;
 }
@@ -622,6 +656,7 @@ h1 {
   align-items: center;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: rgba(17, 21, 23, 0.74);
   background: color-mix(in srgb, var(--bg-raised) 74%, transparent);
   color: var(--text-muted);
   font-weight: 700;
@@ -631,7 +666,7 @@ h1 {
 
 .back-link::before {
   color: var(--accent);
-  content: "<";
+  content: "<" / "";
   margin-inline-end: 0.45rem;
 }
 
@@ -648,6 +683,7 @@ h1 {
   max-width: 58rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: rgba(17, 21, 23, 0.42);
   background: color-mix(in srgb, var(--bg-raised) 42%, transparent);
   padding: 0;
 }
@@ -829,6 +865,14 @@ h1 {
   padding: 1rem;
 }
 
+.code-block pre {
+  padding-block-start: 3rem;
+}
+
+.code-block pre:focus-visible {
+  outline-offset: -4px;
+}
+
 .post-body pre code {
   display: block;
   min-inline-size: max-content;
@@ -849,6 +893,7 @@ h1 {
   min-block-size: 2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  background: rgba(17, 21, 23, 0.88);
   background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
   color: var(--text-muted);
   cursor: pointer;
@@ -984,6 +1029,7 @@ h1 {
     inline-size: min(22rem, calc(100vw - (var(--space-page) * 2)));
     border: 1px solid var(--line);
     border-radius: var(--radius);
+    background: var(--bg-raised);
     background: color-mix(in srgb, var(--bg-raised) 96%, black);
     box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.42);
     padding: 0.85rem;
@@ -1120,5 +1166,103 @@ h1 {
 @media (min-width: 72rem) {
   h1 {
     font-size: 6.65rem;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .menu-panel {
+    background: Canvas;
+  }
+
+  .menu-icon span {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --bg-raised: #f3f3f3;
+    --text: #111;
+    --text-muted: #222;
+    --text-subtle: #444;
+    --line: #ccc;
+    --line-strong: #999;
+    --accent: #222;
+    --accent-ink: #fff;
+    --warm: #444;
+  }
+
+  body {
+    min-height: 0;
+    background: none;
+  }
+
+  body::before,
+  .site-header,
+  .site-footer,
+  .menu-root,
+  .skip-link,
+  .copy-code-button {
+    display: none;
+  }
+
+  .page-shell,
+  .blog-shell,
+  .footer-inner {
+    width: 100%;
+    min-block-size: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .button,
+  .post-card,
+  .back-link,
+  .toc {
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+  }
+
+  .post-layout,
+  .post-body {
+    display: block;
+  }
+
+  .post-body > * {
+    margin-block-end: 1rem;
+  }
+
+  .post-body pre {
+    overflow: visible !important;
+    color: var(--text) !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .code-block pre {
+    padding-block-start: 1rem;
+  }
+
+  .post-body pre code {
+    min-inline-size: 0;
+    white-space: inherit;
+  }
+
+  .code-block {
+    overflow: visible;
+    background: none;
+  }
+
+  .post-body pre code span,
+  .post-body pre code span[style] {
+    color: var(--text) !important;
   }
 }

@@ -2,7 +2,11 @@
 import { getCollection, render } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { slugifyTag } from "../../lib/blog";
-import { absoluteUrl } from "../../lib/seo";
+import {
+  absoluteUrl,
+  breadcrumbStructuredData,
+  socialImage,
+} from "../../lib/seo";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog")).filter(
@@ -17,6 +21,28 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const readingMinutes = Math.max(
+  1,
+  Math.ceil((post.body?.match(/\S+/g)?.length ?? 0) / 200),
+);
+const otherPosts = (await getCollection("blog")).filter(
+  (entry) => !entry.data.draft && entry.id !== post.id,
+);
+const relatedPosts = otherPosts
+  .map((entry) => ({
+    entry,
+    matches: entry.data.tags.filter(
+      (tag) => tag !== "dills122" && post.data.tags.includes(tag),
+    ).length,
+  }))
+  .filter(({ matches }) => matches > 0)
+  .sort(
+    (a, b) =>
+      b.matches - a.matches ||
+      b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf() ||
+      a.entry.id.localeCompare(b.entry.id),
+  )
+  .slice(0, 3);
 const tocHeadings = headings.filter(
   (heading) => heading.depth >= 2 && heading.depth <= 3,
 );
@@ -46,6 +72,7 @@ const structuredData = {
   "@type": "BlogPosting",
   "@id": `${postUrl}#article`,
   headline: post.data.title,
+  image: socialImage.url,
   description: post.data.description,
   datePublished: post.data.pubDate.toISOString(),
   dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
@@ -69,7 +96,14 @@ const structuredData = {
   keywords={postKeywords}
   modifiedTime={post.data.updatedDate ?? post.data.pubDate}
   publishedTime={post.data.pubDate}
-  structuredData={structuredData}
+  structuredData={[
+    structuredData,
+    breadcrumbStructuredData([
+      { name: "Home", path: "" },
+      { name: "Writing", path: "blog/" },
+      { name: post.data.title, path: `blog/${post.id}/` },
+    ]),
+  ]}
   type="article"
 >
   <article class="post-layout">
@@ -80,6 +114,7 @@ const structuredData = {
           {formatDate(post.data.pubDate)}
         </time>
         <span>{post.data.type}</span>
+        <span class="reading-time">{readingMinutes} min read</span>
       </div>
       <h1>{post.data.title}</h1>
       <p>{post.data.description}</p>
@@ -117,13 +152,30 @@ const structuredData = {
     <div class="post-body">
       <Content />
     </div>
+    <nav class="post-end" aria-label="Continue reading">
+      {
+        relatedPosts.length > 0 && (
+          <>
+            <h2>Related writing</h2>
+            <ul>
+              {relatedPosts.map(({ entry }) => (
+                <li>
+                  <a href={`${base}blog/${entry.id}/`}>{entry.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a class="back-link" href={`${base}blog/`}>All writing</a>
+    </nav>
   </article>
 
   <script>
     const copyLabel = "Copy";
     const copiedLabel = "Copied";
 
-    document.querySelectorAll(".post-body pre").forEach((pre) => {
+    document.querySelectorAll(".post-body pre").forEach((pre, index) => {
       if (!(pre instanceof HTMLElement)) return;
 
       const code = pre.querySelector("code");
@@ -136,9 +188,35 @@ const structuredData = {
       button.className = "copy-code-button";
       button.type = "button";
       button.textContent = copyLabel;
+      const blockLabel = `code block ${index + 1}`;
+      button.setAttribute("aria-label", `Copy ${blockLabel}`);
+      pre.tabIndex = 0;
+      pre.setAttribute("role", "region");
+      pre.setAttribute("aria-label", blockLabel);
+
+      const status = document.createElement("span");
+      status.className = "visually-hidden";
+      status.setAttribute("role", "status");
+      let feedbackTimer = 0;
+      const showFeedback = (copied: boolean) => {
+        window.clearTimeout(feedbackTimer);
+        button.textContent = copied ? copiedLabel : "Failed";
+        button.setAttribute(
+          "aria-label",
+          `${button.textContent}: ${blockLabel}`,
+        );
+        status.textContent = copied
+          ? `${blockLabel} copied.`
+          : `Could not copy ${blockLabel}.`;
+        feedbackTimer = window.setTimeout(() => {
+          button.textContent = copyLabel;
+          button.setAttribute("aria-label", `Copy ${blockLabel}`);
+          status.textContent = "";
+        }, 1400);
+      };
 
       pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.append(button, pre);
+      wrapper.append(button, pre, status);
 
       button.addEventListener("click", async () => {
         const text = code.textContent ?? "";
@@ -149,10 +227,7 @@ const structuredData = {
           } else {
             throw new Error("Clipboard API unavailable");
           }
-          button.textContent = copiedLabel;
-          window.setTimeout(() => {
-            button.textContent = copyLabel;
-          }, 1400);
+          showFeedback(true);
         } catch {
           const textArea = document.createElement("textarea");
           textArea.value = text;
@@ -169,12 +244,49 @@ const structuredData = {
           ).execCommand;
           const copied = execCopy ? execCopy.call(document, "copy") : false;
           textArea.remove();
-          button.textContent = copied ? copiedLabel : "Failed";
-          window.setTimeout(() => {
-            button.textContent = copyLabel;
-          }, 1400);
+          button.focus();
+          showFeedback(copied);
         }
       });
     });
   </script>
 </BlogLayout>
+
+<style>
+  .post-meta .reading-time {
+    color: var(--text-subtle);
+  }
+
+  .post-body > :global(p),
+  .post-body > :global(ul),
+  .post-body > :global(ol),
+  .post-body > :global(blockquote) {
+    max-width: 74ch;
+  }
+
+  .post-body :global(.code-block) {
+    display: grid;
+    min-width: 0;
+    padding-block-start: 0.5rem;
+  }
+
+  .post-body :global(.copy-code-button) {
+    position: static;
+    justify-self: end;
+    margin-inline-end: 0.55rem;
+  }
+
+  .post-end {
+    display: grid;
+    gap: 1rem;
+    max-width: 74ch;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.5rem;
+  }
+
+  .post-end ul {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+  }
+</style>
