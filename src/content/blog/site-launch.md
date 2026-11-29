@@ -1,6 +1,6 @@
 ---
 title: "Site Launch"
-description: "Blog site launch message."
+description: "Dylan Steele introduces a technical blog focused on web development, financial technology, web security, and lessons learned across software engineering."
 pubDate: 2019-01-05
 type: blog
 tags:

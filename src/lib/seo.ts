@@ -83,3 +83,23 @@ export const websiteStructuredData = {
     "@id": `${absoluteUrl()}#person`,
   },
 };
+
+export const socialImage = {
+  url: absoluteUrl("og.png"),
+  width: 1200,
+  height: 630,
+  alt: "Dylan Steele — Senior Frontend Engineer",
+};
+
+export const breadcrumbStructuredData = (
+  items: { name: string; path: string }[],
+) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(({ name, path }, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name,
+    item: absoluteUrl(path),
+  })),
+});

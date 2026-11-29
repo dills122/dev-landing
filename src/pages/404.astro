@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { basePath } from "../lib/seo";
+---
+
+<BaseLayout
+  title="Page not found - Dylan Steele"
+  description="The requested page could not be found. Return home or browse the writing archive."
+  noindex={true}
+  notFound={true}
+>
+  <SiteHeader />
+  <main id="content" class="page-shell">
+    <section class="hero">
+      <p class="section-kicker">404</p>
+      <h1>Page not found.</h1>
+      <p>The page you were looking for may have moved or no longer exists.</p>
+      <div class="actions">
+        <a class="button" href={basePath}>Return home</a>
+        <a class="button button-secondary" href={`${basePath}blog/`}
+          >Browse writing</a
+        >
+      </div>
+    </section>
+  </main>
+</BaseLayout>

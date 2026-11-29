@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { getLatestPostDate, slugifyTag } from "../lib/blog";
+import { getLatestPostDate } from "../lib/blog";
 import { absoluteUrl } from "../lib/seo";
 
 const escapeXml = (value: string) =>
@@ -17,15 +17,12 @@ export const GET: APIRoute = async () => {
   const posts = (await getCollection("blog"))
     .filter((post) => !post.data.draft)
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-  const tagSlugs = [
-    ...new Set(posts.flatMap((post) => post.data.tags.map(slugifyTag))),
-  ].sort();
   const latestPostDate = getLatestPostDate(posts);
 
   const urls = [
     {
       path: "",
-      lastmod: latestPostDate,
+      lastmod: undefined,
       changefreq: "monthly",
       priority: "1.0",
     },
@@ -37,7 +34,7 @@ export const GET: APIRoute = async () => {
     },
     {
       path: "archive/personal-website/",
-      lastmod: latestPostDate,
+      lastmod: undefined,
       changefreq: "yearly",
       priority: "0.4",
     },
@@ -46,12 +43,6 @@ export const GET: APIRoute = async () => {
       lastmod: post.data.updatedDate ?? post.data.pubDate,
       changefreq: "monthly",
       priority: "0.7",
-    })),
-    ...tagSlugs.map((tagSlug) => ({
-      path: `blog/tags/${tagSlug}/`,
-      lastmod: latestPostDate,
-      changefreq: "weekly",
-      priority: "0.5",
     })),
   ];
 

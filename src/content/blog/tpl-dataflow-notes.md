@@ -1,6 +1,6 @@
 ---
 title: "TPL Dataflow Library Introduction"
-description: "Introduction to Microsoft's TPL Dataflow library."
+description: "An introduction to Microsoft’s TPL Dataflow library for concurrent .NET workflows, covering producer-consumer pipelines, processing blocks, and buffering."
 pubDate: 2019-01-09
 type: tutorial
 tags:

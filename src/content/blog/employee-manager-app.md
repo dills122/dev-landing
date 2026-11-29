@@ -1,6 +1,6 @@
 ---
 title: "Employee Manager App"
-description: "An employee manager app built with Vue.js and Firebase."
+description: "A look back at a Vue.js and Firebase employee manager app built while learning single-page application development, with a demo and tutorial resources."
 pubDate: 2019-01-05
 type: overview
 tags:
