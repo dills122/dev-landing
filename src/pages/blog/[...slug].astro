@@ -2,7 +2,11 @@
 import { getCollection, render } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { slugifyTag } from "../../lib/blog";
-import { absoluteUrl } from "../../lib/seo";
+import {
+  absoluteUrl,
+  breadcrumbStructuredData,
+  socialImage,
+} from "../../lib/seo";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog")).filter(
@@ -46,6 +50,7 @@ const structuredData = {
   "@type": "BlogPosting",
   "@id": `${postUrl}#article`,
   headline: post.data.title,
+  image: socialImage.url,
   description: post.data.description,
   datePublished: post.data.pubDate.toISOString(),
   dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
@@ -69,7 +74,14 @@ const structuredData = {
   keywords={postKeywords}
   modifiedTime={post.data.updatedDate ?? post.data.pubDate}
   publishedTime={post.data.pubDate}
-  structuredData={structuredData}
+  structuredData={[
+    structuredData,
+    breadcrumbStructuredData([
+      { name: "Home", path: "" },
+      { name: "Writing", path: "blog/" },
+      { name: post.data.title, path: `blog/${post.id}/` },
+    ]),
+  ]}
   type="article"
 >
   <article class="post-layout">
