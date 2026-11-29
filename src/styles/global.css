@@ -14,7 +14,7 @@
   --bg-soft: #171d1f;
   --text: #f2f0e9;
   --text-muted: #b8b2a7;
-  --text-subtle: #847f76;
+  --text-subtle: #a39b90;
   --line: #2a3133;
   --line-strong: #3d484a;
   --accent: #b8ff6a;
@@ -103,7 +103,10 @@ a:hover {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible,
+pre:focus-visible,
+[role="region"][tabindex]:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
@@ -122,6 +125,15 @@ p {
 ul {
   margin: 0;
   padding: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -432,13 +444,13 @@ h1 {
 .menu-panel a::before,
 .menu-label::before {
   color: var(--accent);
-  content: "~/ ";
+  content: "~/ " / "";
   opacity: 0;
   transition: opacity 120ms ease;
 }
 
 .menu-child a::before {
-  content: "./ ";
+  content: "./ " / "";
 }
 
 .menu-panel[data-state="open"] a::before,
@@ -484,6 +496,23 @@ h1 {
   animation: none;
   transition: inline-size var(--menu-priority-print-duration)
     steps(var(--chars), end);
+}
+
+.menu-panel[data-state="open"]:focus-within a span,
+.menu-panel[data-state="open"]:focus-within .menu-label span {
+  inline-size: auto;
+  animation: none;
+  transition: none;
+  border-inline-end: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel[data-state="open"] a span,
+  .menu-panel[data-state="open"] .menu-label span {
+    inline-size: auto;
+    animation: none;
+    border-inline-end: 0;
+  }
 }
 
 @keyframes print-link {
@@ -637,7 +666,7 @@ h1 {
 
 .back-link::before {
   color: var(--accent);
-  content: "<";
+  content: "<" / "";
   margin-inline-end: 0.45rem;
 }
 
@@ -834,6 +863,14 @@ h1 {
   margin: 0;
   background: transparent !important;
   padding: 1rem;
+}
+
+.code-block pre {
+  padding-block-start: 3rem;
+}
+
+.code-block pre:focus-visible {
+  outline-offset: -4px;
 }
 
 .post-body pre code {
@@ -1132,6 +1169,21 @@ h1 {
   }
 }
 
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .menu-panel {
+    background: Canvas;
+  }
+
+  .menu-icon span {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+
 @media print {
   :root {
     color-scheme: light;
@@ -1153,6 +1205,8 @@ h1 {
   }
 
   body::before,
+  .site-header,
+  .site-footer,
   .menu-root,
   .skip-link,
   .copy-code-button {
@@ -1192,6 +1246,10 @@ h1 {
     overflow-wrap: anywhere;
   }
 
+  .code-block pre {
+    padding-block-start: 1rem;
+  }
+
   .post-body pre code {
     min-inline-size: 0;
     white-space: inherit;
@@ -1202,7 +1260,7 @@ h1 {
     background: none;
   }
 
-  .post-body pre code span[style] {
+  .post-body pre code span {
     color: var(--text) !important;
   }
 }

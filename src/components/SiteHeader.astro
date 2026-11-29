@@ -74,6 +74,7 @@ let menuLineIndex = 0;
         aria-label="Contact and site links"
         data-menu-panel
         hidden
+        inert
       >
         <ul>
           {
@@ -147,6 +148,7 @@ let menuLineIndex = 0;
 
     const resetMenuState = () => {
       menuPanel.hidden = true;
+      menuPanel.inert = true;
       menuButton.setAttribute("aria-expanded", "false");
       delete document.documentElement.dataset.menu;
       delete menuPanel.dataset.state;
@@ -178,6 +180,8 @@ let menuLineIndex = 0;
 
     const closeMenu = ({ immediate = false } = {}) => {
       window.clearTimeout(closeTimer);
+      if (menuPanel.contains(document.activeElement)) menuButton.focus();
+      menuPanel.inert = true;
       menuButton.setAttribute("aria-expanded", "false");
       delete document.documentElement.dataset.menu;
       lastClosedAt = Date.now();
@@ -202,11 +206,14 @@ let menuLineIndex = 0;
       window.clearTimeout(closeTimer);
       clearPrintState();
       menuPanel.hidden = false;
+      menuPanel.inert = false;
       menuPanel.dataset.replay = shouldReplayFast ? "fast" : "full";
       menuButton.setAttribute("aria-expanded", "true");
       document.documentElement.dataset.menu = "open";
       window.requestAnimationFrame(() => {
-        menuPanel.dataset.state = "open";
+        if (menuButton.getAttribute("aria-expanded") === "true") {
+          menuPanel.dataset.state = "open";
+        }
       });
     };
 
@@ -249,6 +256,17 @@ let menuLineIndex = 0;
       }
     });
 
+    document.addEventListener("focusin", (event) => {
+      if (
+        menuButton.getAttribute("aria-expanded") === "true" &&
+        event.target instanceof Node &&
+        !menuPanel.contains(event.target) &&
+        event.target !== menuButton
+      ) {
+        closeMenu({ immediate: true });
+      }
+    });
+
     window.addEventListener("pagehide", () => {
       resetMenuState();
     });
@@ -262,7 +280,8 @@ let menuLineIndex = 0;
         event.key === "Escape" &&
         menuButton.getAttribute("aria-expanded") === "true"
       ) {
-        closeMenu();
+        event.preventDefault();
+        closeMenu({ immediate: true });
         menuButton.focus();
       }
     });
