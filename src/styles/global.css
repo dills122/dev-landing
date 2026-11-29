@@ -1241,7 +1241,8 @@ h1 {
   }
 
   .post-body pre {
-    overflow: visible;
+    overflow: visible !important;
+    color: var(--text) !important;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -1260,7 +1261,8 @@ h1 {
     background: none;
   }
 
-  .post-body pre code span {
+  .post-body pre code span,
+  .post-body pre code span[style] {
     color: var(--text) !important;
   }
 }
