@@ -96,3 +96,5 @@ On the next push, check the same URL and compare the marker again. After the PR 
 - **Header changes are missing** — Existing previews inherit settings at creation. After the Blueprint syncs, remove and reapply the label to recreate the preview.
 
 <!-- Manual Render preview lifecycle check. -->
+
+<!-- Second push verifies preview updates at the same URL. -->
