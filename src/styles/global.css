@@ -1267,3 +1267,108 @@ h1 {
     color: var(--text) !important;
   }
 }
+
+/* Let the landing grid own the viewport minimum, including narrower scrollports. */
+body:has(> .landing) {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The header sizes the first row in normal flow, including its expanded menu. */
+.landing {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+
+.landing .page-shell {
+  width: 100%;
+  min-width: 0;
+  align-content: center;
+  padding-inline: max(var(--space-page), calc((100% - var(--max-width)) / 2));
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.landing .hero {
+  --landing-gap: clamp(0.875rem, 2.6vh, 2rem);
+  gap: var(--landing-gap);
+  min-width: 0;
+}
+
+.landing .eyebrow h1 {
+  font: inherit;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.landing-position {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, min(1.25rem + 5vw, 11vh), 6.65rem);
+  font-weight: 750;
+  line-height: 0.98;
+  color: var(--text);
+}
+
+.landing .lede {
+  max-width: 46rem;
+  font-size: clamp(1.04rem, 0.88rem + 0.4vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.landing .domain-list {
+  margin-block-start: var(--landing-gap);
+  padding-block: clamp(0.5rem, 1.4vh, 1rem);
+}
+
+.landing details.landing-bio {
+  display: none;
+}
+
+.landing .landing-bio summary {
+  width: fit-content;
+  min-height: 1.75rem;
+  padding: 0.2rem 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+@media screen and (max-width: 40rem),
+  screen and (max-width: 60rem) and (max-height: 32rem) {
+  .landing div.landing-bio {
+    display: none;
+  }
+
+  .landing details.landing-bio {
+    display: block;
+  }
+
+  .landing .landing-bio .lede {
+    margin-block-start: var(--landing-gap);
+  }
+
+  .landing .button {
+    max-width: 100%;
+    text-align: center;
+  }
+}
+
+@media screen and (max-height: 32rem) {
+  .landing-position {
+    max-width: 28ch;
+  }
+}
+
+@media print {
+  .landing {
+    display: block;
+    min-height: 0;
+  }
+  .landing .page-shell {
+    padding: 0;
+  }
+}
