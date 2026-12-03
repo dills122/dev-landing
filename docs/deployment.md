@@ -94,3 +94,5 @@ On the next push, check the same URL and compare the marker again. After the PR 
 - **Placeholder or stale content** — Open the PR deployment URL, compare its marker with the head SHA, and check the build log for the Node 24 install/build and publish path `./dist`.
 - **Unexpected deep link or 404 response** — Check that the post exists on the PR, the published files include its directory index and `404.html`, and no dashboard wildcard rewrite intercepts missing paths.
 - **Header changes are missing** — Existing previews inherit settings at creation. After the Blueprint syncs, remove and reapply the label to recreate the preview.
+
+<!-- Manual Render preview lifecycle check. -->
