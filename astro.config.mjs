@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://dsteele.dev",
+  compressHTML: true,
   vite: {
     server: {
       watch: {
