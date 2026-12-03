@@ -32,20 +32,20 @@
     "lint": "npm run check && npm run format:check",
     "build": "npm run check && astro build",
     "preview": "astro preview --host 127.0.0.1",
-    "preview:ci": "astro preview --host 127.0.0.1 --port 4321",
+    "preview:ci": "astro preview --host 127.0.0.1 --port 4321 --ignore-lock",
     "audit:a11y": "npm run build && start-server-and-test preview:ci http://127.0.0.1:4321/ audit:a11y:scan",
     "audit:a11y:scan": "pa11y-ci --config .pa11yci.cjs --sitemap http://127.0.0.1:4321/sitemap.xml --sitemap-find https://dsteele.dev --sitemap-replace http://127.0.0.1:4321",
     "audit:lighthouse": "npm run build && lhci autorun",
     "audit:site": "npm run audit:a11y && npm run audit:lighthouse"
   },
   "dependencies": {
-    "astro": "6.4.6",
+    "astro": "7.4.14",
     "open-props": "1.7.23"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.9",
-    "@lhci/cli": "^0.15.1",
-    "pa11y-ci": "^4.1.1",
+    "@lhci/cli": "^0.16.1",
+    "pa11y-ci": "^5.0.0",
     "prettier": "^3.8.4",
     "prettier-plugin-astro": "^0.14.1",
     "start-server-and-test": "^3.0.11",
