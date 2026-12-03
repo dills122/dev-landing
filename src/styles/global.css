@@ -316,10 +316,15 @@ h1 {
 }
 
 .menu-root {
+  --menu-motion: 160ms ease;
+
   position: relative;
+  padding: 0;
+  background: transparent;
 }
 
 .menu-button {
+  margin: 0;
   display: inline-flex;
   min-block-size: 2.75rem;
   align-items: center;
@@ -332,11 +337,16 @@ h1 {
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 0.78rem;
+  font-weight: 400;
   padding: 0 0.8rem;
 }
 
+.menu-button::-webkit-details-marker {
+  display: none;
+}
+
 .menu-button:hover,
-.menu-button[aria-expanded="true"] {
+.menu-root[open]:not([data-closing]) > .menu-button {
   border-color: var(--line-strong);
   color: var(--text);
 }
@@ -353,48 +363,55 @@ h1 {
   background: currentColor;
   transform-origin: center;
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--menu-motion),
+    transform var(--menu-motion);
 }
 
-.menu-button[aria-expanded="true"] .menu-icon span:first-child {
+.menu-root[open]:not([data-closing])
+  > .menu-button
+  .menu-icon
+  span:first-child {
   transform: translateY(5px) rotate(45deg);
 }
 
-.menu-button[aria-expanded="true"] .menu-icon span:nth-child(2) {
+.menu-root[open]:not([data-closing])
+  > .menu-button
+  .menu-icon
+  span:nth-child(2) {
   opacity: 0;
 }
 
-.menu-button[aria-expanded="true"] .menu-icon span:last-child {
+.menu-root[open]:not([data-closing]) > .menu-button .menu-icon span:last-child {
   transform: translateY(-5px) rotate(-45deg);
 }
 
 .menu-panel {
-  --menu-print-delay: 45ms;
-  --menu-print-duration: 400ms;
-  --menu-print-stagger: 95ms;
-  --menu-priority-print-duration: 140ms;
-  --menu-replay-print-delay: 30ms;
-  --menu-replay-print-duration: 240ms;
-  --menu-replay-print-stagger: 55ms;
-
   position: absolute;
   inset-block-start: calc(100% + 2rem);
   inset-inline-end: -0.75rem;
   z-index: 10;
   inline-size: 12rem;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-0.35rem);
+  transform-origin: top right;
   transition:
-    opacity 160ms ease,
-    transform 180ms ease;
+    opacity var(--menu-motion),
+    transform var(--menu-motion);
 }
 
-.menu-panel[data-state="open"] {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
+.menu-root:not([open]) .menu-panel {
+  display: none;
+}
+
+.menu-root[data-closing] .menu-panel {
+  opacity: 0;
+  transform: translateY(-0.35rem) scale(0.99);
+  pointer-events: none;
+}
+
+@starting-style {
+  .menu-root[open] .menu-panel {
+    opacity: 0;
+    transform: translateY(-0.35rem) scale(0.99);
+  }
 }
 
 .menu-panel ul {
@@ -445,79 +462,54 @@ h1 {
 .menu-label::before {
   color: var(--accent);
   content: "~/ " / "";
-  opacity: 0;
-  transition: opacity 120ms ease;
 }
 
 .menu-child a::before {
   content: "./ " / "";
 }
 
-.menu-panel[data-state="open"] a::before,
-.menu-panel[data-state="open"] .menu-label::before {
-  opacity: 1;
-}
-
-.menu-panel a span,
-.menu-label span {
-  display: inline-block;
+/* Opposing translations reveal stationary letters one character at a time. */
+.menu-print {
+  display: inline-flex;
   overflow: hidden;
-  inline-size: 0;
-  white-space: nowrap;
 }
 
-.menu-panel[data-state="open"] a span,
-.menu-panel[data-state="open"] .menu-label span {
-  animation: print-link var(--menu-print-duration) steps(var(--chars)) forwards;
-  animation-delay: calc(
-    var(--menu-print-delay) + (var(--item-index) * var(--menu-print-stagger))
-  );
+.menu-print > span {
   border-inline-end: 1px solid var(--accent);
 }
 
-.menu-panel[data-state="open"][data-replay="fast"] a span,
-.menu-panel[data-state="open"][data-replay="fast"] .menu-label span {
-  animation-duration: var(--menu-replay-print-duration);
-  animation-delay: calc(
-    var(--menu-replay-print-delay) +
-      (var(--item-index) * var(--menu-replay-print-stagger))
-  );
+.menu-root[open] .menu-print,
+.menu-root[open] .menu-print > span {
+  --print-from: -100%;
+  animation: menu-print 400ms steps(var(--chars)) backwards;
+  animation-delay: calc(45ms + var(--item-index) * 95ms);
 }
 
-.menu-panel[data-state="open"] li[data-print-complete] > a span,
-.menu-panel[data-state="open"] li[data-print-complete] > .menu-label span {
-  inline-size: calc(var(--chars) * 1ch);
+.menu-root[open] .menu-print > span {
+  --print-from: 100%;
+}
+
+.menu-root[data-replay="fast"] .menu-print,
+.menu-root[data-replay="fast"] .menu-print > span {
+  animation-duration: 240ms;
+  animation-delay: calc(30ms + var(--item-index) * 55ms);
+}
+
+.menu-root[data-printed] .menu-print,
+.menu-root[data-printed] .menu-print > span {
   animation: none;
 }
 
-.menu-panel[data-state="open"] li[data-priority-print] > a span,
-.menu-panel[data-state="open"] li[data-priority-print] > .menu-label span {
-  inline-size: calc(var(--chars) * 1ch);
-  animation: none;
-  transition: inline-size var(--menu-priority-print-duration)
-    steps(var(--chars), end);
-}
-
-.menu-panel[data-state="open"]:focus-within a span,
-.menu-panel[data-state="open"]:focus-within .menu-label span {
-  inline-size: auto;
-  animation: none;
-  transition: none;
-  border-inline-end: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-panel[data-state="open"] a span,
-  .menu-panel[data-state="open"] .menu-label span {
-    inline-size: auto;
-    animation: none;
-    border-inline-end: 0;
+@keyframes menu-print {
+  from {
+    transform: translateX(var(--print-from));
   }
 }
 
-@keyframes print-link {
-  to {
-    inline-size: calc(var(--chars) * 1ch);
+@media (prefers-reduced-motion: reduce) {
+  .menu-root[open] .menu-print,
+  .menu-root[open] .menu-print > span {
+    animation: none;
   }
 }
 
@@ -1043,6 +1035,15 @@ h1 {
 
   .menu-root {
     display: contents;
+  }
+
+  .menu-root::details-content {
+    display: none;
+  }
+
+  .menu-root[open]::details-content {
+    display: block;
+    flex-basis: 100%;
   }
 
   .menu-panel {
