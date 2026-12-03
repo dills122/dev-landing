@@ -1,0 +1,40 @@
+services:
+  - type: web
+    runtime: static
+    name: dev-landing-review
+    branch: main
+    previews:
+      generation: manual
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: PUPPETEER_SKIP_DOWNLOAD
+        value: "true"
+    buildCommand: |-
+      set -eu
+      rm -rf dist
+      if [ "${IS_PULL_REQUEST:-false}" = "true" ]; then
+        npm ci
+        npm run build
+        test -f dist/404.html
+        rm -f dist/sitemap.xml
+        printf '{"commit":"%s"}\n' "${RENDER_GIT_COMMIT:?}" > dist/review-build.json
+      else
+        mkdir -p dist
+        printf '%s\n' '<!doctype html><title>PR previews</title><h1>Pull request previews</h1><p>Open the deployment link on a labeled pull request.</p>' > dist/index.html
+      fi
+      printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+      test -f dist/index.html
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

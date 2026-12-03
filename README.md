@@ -79,3 +79,5 @@ The accessibility audit uses Pa11y CI with WCAG 2 AA rules. The Lighthouse audit
 ## Deployment
 
 Deployment is handled by GitHub Actions and GitHub Pages. See [docs/deployment.md](docs/deployment.md) for setup details and notes about the Astro `site` setting.
+
+To test a pull request before release, see [Render PR previews](docs/deployment.md#render-pr-previews).
