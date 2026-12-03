@@ -5,7 +5,7 @@ import { slugifyTag } from "../../lib/blog";
 import {
   absoluteUrl,
   breadcrumbStructuredData,
-  socialImage,
+  postSocialImage,
 } from "../../lib/seo";
 
 export async function getStaticPaths() {
@@ -13,13 +13,18 @@ export async function getStaticPaths() {
     (post) => !post.data.draft,
   );
 
-  return posts.map((post) => ({
+  posts.sort(
+    (a, b) =>
+      a.data.pubDate.valueOf() - b.data.pubDate.valueOf() ||
+      a.id.localeCompare(b.id),
+  );
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, previous: posts[i - 1], next: posts[i + 1] },
   }));
 }
 
-const { post } = Astro.props;
+const { post, previous, next } = Astro.props;
 const { Content, headings } = await render(post);
 const readingMinutes = Math.max(
   1,
@@ -67,12 +72,13 @@ const postKeywords = [
   "frontend engineering",
   "technical writing",
 ];
+const image = postSocialImage(post.id, post.data.title);
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": `${postUrl}#article`,
   headline: post.data.title,
-  image: socialImage.url,
+  image: image.url,
   description: post.data.description,
   datePublished: post.data.pubDate.toISOString(),
   dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
@@ -91,6 +97,7 @@ const structuredData = {
 ---
 
 <BlogLayout
+  image={image}
   title={`${post.data.title} - Dylan Steele`}
   description={post.data.description}
   keywords={postKeywords}
@@ -132,19 +139,21 @@ const structuredData = {
     </header>
 
     {
-      tocHeadings.length > 0 && (
+      tocHeadings.length >= 3 && (
         <details class="toc">
           <summary>
             <span class="toc-marker" aria-hidden="true" />
             <span>Contents</span>
           </summary>
-          <ol>
-            {tocHeadings.map((heading) => (
-              <li class={`depth-${heading.depth}`}>
-                <a href={`#${heading.slug}`}>{heading.text}</a>
-              </li>
-            ))}
-          </ol>
+          <nav aria-label="Table of contents">
+            <ol>
+              {tocHeadings.map((heading) => (
+                <li class={`depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </details>
       )
     }
@@ -169,9 +178,56 @@ const structuredData = {
       }
       <a class="back-link" href={`${base}blog/`}>All writing</a>
     </nav>
+    {
+      (previous || next) && (
+        <nav class="post-neighbors" aria-label="Posts by publication date">
+          {previous && (
+            <a rel="prev" href={`${base}blog/${previous.id}/`}>
+              <span>Previous post</span>
+              {previous.data.title}
+            </a>
+          )}
+          {next && (
+            <a rel="next" href={`${base}blog/${next.id}/`}>
+              <span>Next post</span>
+              {next.data.title}
+            </a>
+          )}
+        </nav>
+      )
+    }
   </article>
 
   <script>
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".toc a"),
+    );
+    if (links.length && "IntersectionObserver" in window) {
+      const sections = links.flatMap((link) => {
+        const heading = document.getElementById(
+          decodeURIComponent(link.hash.slice(1)),
+        );
+        return heading ? [{ heading, link }] : [];
+      });
+      const observer = new IntersectionObserver(
+        () => {
+          const current = sections
+            .filter(
+              ({ heading }) =>
+                heading.getBoundingClientRect().top <= innerHeight * 0.4,
+            )
+            .at(-1);
+          for (const section of sections) {
+            if (section === current)
+              section.link.setAttribute("aria-current", "location");
+            else section.link.removeAttribute("aria-current");
+          }
+        },
+        { rootMargin: "0px 0px -60% 0px" },
+      );
+      sections.forEach(({ heading }) => observer.observe(heading));
+    }
+
     const copyLabel = "Copy";
     const copiedLabel = "Copied";
 
@@ -288,5 +344,24 @@ const structuredData = {
     display: grid;
     gap: 0.5rem;
     list-style: none;
+  }
+
+  .post-neighbors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    max-width: 74ch;
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+  .post-neighbors a {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+  .post-neighbors span {
+    color: var(--text-muted);
+    font: 0.85rem var(--font-mono);
   }
 </style>

@@ -91,6 +91,12 @@ export const socialImage = {
   alt: "Dylan Steele — Senior Frontend Engineer",
 };
 
+export const postSocialImage = (id: string, title: string) => ({
+  ...socialImage,
+  url: absoluteUrl(`og/${id}.png`),
+  alt: `${title} — ${SITE.author}`,
+});
+
 export const breadcrumbStructuredData = (
   items: { name: string; path: string }[],
 ) => ({
