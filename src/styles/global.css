@@ -316,7 +316,8 @@ h1 {
 }
 
 .menu-root {
-  --menu-motion: 160ms ease;
+  --menu-easing: ease;
+  --menu-motion: 160ms var(--menu-easing);
 
   position: relative;
   padding: 0;
@@ -468,7 +469,8 @@ h1 {
   content: "./ " / "";
 }
 
-/* Opposing translations reveal stationary letters one character at a time. */
+/* Opposing translations reveal stationary text. Keep the reveal running
+   while the panel fades so reversing its exit preserves each label. */
 .menu-print {
   display: inline-flex;
   overflow: hidden;
@@ -481,7 +483,7 @@ h1 {
 .menu-root[open] .menu-print,
 .menu-root[open] .menu-print > span {
   --print-from: -100%;
-  animation: menu-print 400ms steps(var(--chars)) backwards;
+  animation: menu-print 400ms var(--menu-easing) both;
   animation-delay: calc(45ms + var(--item-index) * 95ms);
 }
 
@@ -489,20 +491,13 @@ h1 {
   --print-from: 100%;
 }
 
-.menu-root[data-replay="fast"] .menu-print,
-.menu-root[data-replay="fast"] .menu-print > span {
-  animation-duration: 240ms;
-  animation-delay: calc(30ms + var(--item-index) * 55ms);
-}
-
-.menu-root[data-printed] .menu-print,
-.menu-root[data-printed] .menu-print > span {
-  animation: none;
-}
-
 @keyframes menu-print {
   from {
     transform: translateX(var(--print-from));
+  }
+
+  to {
+    transform: translateX(0%);
   }
 }
 

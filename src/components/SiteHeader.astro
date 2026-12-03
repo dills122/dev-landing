@@ -76,7 +76,7 @@ let menuLineIndex = 0;
               return (
                 <li
                   class:list={["menu-item", { "has-children": item.children }]}
-                  style={`--item-index: ${lineIndex}; --chars: ${item.label.length}`}
+                  style={`--item-index: ${lineIndex}`}
                 >
                   {item.href ? (
                     <a href={item.href}>
@@ -99,7 +99,7 @@ let menuLineIndex = 0;
                         return (
                           <li
                             class="menu-child"
-                            style={`--item-index: ${childLineIndex}; --chars: ${child.label.length}`}
+                            style={`--item-index: ${childLineIndex}`}
                           >
                             <a href={child.href}>
                               <span class="menu-print">
@@ -128,7 +128,6 @@ let menuLineIndex = 0;
 
   if (root instanceof HTMLDetailsElement && toggle && panel) {
     let revision = 0;
-    let lastClosed = 0;
     let outsidePress = false;
     const expanded = () => toggle.getAttribute("aria-expanded") === "true";
     const outside = (target: EventTarget | null) =>
@@ -140,16 +139,11 @@ let menuLineIndex = 0;
       panel.inert = true;
       toggle.setAttribute("aria-expanded", "false");
       delete root.dataset.closing;
-      delete root.dataset.replay;
-      delete root.dataset.printed;
       outsidePress = false;
     };
 
     const open = () => {
       revision++;
-      if (!root.open) {
-        root.dataset.replay = Date.now() - lastClosed < 8000 ? "fast" : "full";
-      }
       delete root.dataset.closing;
       root.open = true;
       panel.inert = false;
@@ -162,7 +156,6 @@ let menuLineIndex = 0;
       panel.inert = true;
       toggle.setAttribute("aria-expanded", "false");
       root.dataset.closing = "";
-      lastClosed = Date.now();
 
       // Keep the native disclosure open until its visible exit has finished.
       // A reversal invalidates this completion, even across several quick clicks.
@@ -180,11 +173,6 @@ let menuLineIndex = 0;
       event.preventDefault();
       expanded() ? close() : open();
     });
-    const finishPrint = () => {
-      root.dataset.printed = "";
-    };
-    panel.addEventListener("focusin", finishPrint);
-    panel.addEventListener("pointerover", finishPrint);
     panel.addEventListener("click", (event) => {
       if (event.target instanceof Element && event.target.closest("a")) close();
     });
