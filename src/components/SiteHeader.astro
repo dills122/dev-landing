@@ -53,28 +53,20 @@ let menuLineIndex = 0;
     <a class="brand" href={base} aria-label={`${label} home`}>
       <span>{label}</span>
     </a>
-    <div class="menu-root">
-      <button
-        class="menu-button"
-        type="button"
-        aria-expanded="false"
-        aria-controls="site-menu"
-        data-menu-button
-      >
+    <details class="menu-root">
+      <summary class="menu-button" aria-controls="site-menu" data-menu-button>
         <span class="menu-button-text">Menu</span>
         <span class="menu-icon" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
         </span>
-      </button>
+      </summary>
       <nav
         id="site-menu"
         class="menu-panel"
         aria-label="Contact and site links"
         data-menu-panel
-        hidden
-        inert
       >
         <ul>
           {
@@ -88,11 +80,15 @@ let menuLineIndex = 0;
                 >
                   {item.href ? (
                     <a href={item.href}>
-                      <span>{item.label}</span>
+                      <span class="menu-print">
+                        <span>{item.label}</span>
+                      </span>
                     </a>
                   ) : (
                     <p class="menu-label">
-                      <span>{item.label}</span>
+                      <span class="menu-print">
+                        <span>{item.label}</span>
+                      </span>
                     </p>
                   )}
                   {item.children && (
@@ -106,7 +102,9 @@ let menuLineIndex = 0;
                             style={`--item-index: ${childLineIndex}; --chars: ${child.label.length}`}
                           >
                             <a href={child.href}>
-                              <span>{child.label}</span>
+                              <span class="menu-print">
+                                <span>{child.label}</span>
+                              </span>
                             </a>
                           </li>
                         );
@@ -119,182 +117,104 @@ let menuLineIndex = 0;
           }
         </ul>
       </nav>
-    </div>
+    </details>
   </nav>
 </header>
 
 <script>
-  const menuButton = document.querySelector("[data-menu-button]");
-  const menuPanel = document.querySelector("[data-menu-panel]");
+  const root = document.querySelector(".menu-root");
+  const toggle = root?.querySelector<HTMLElement>("[data-menu-button]");
+  const panel = root?.querySelector<HTMLElement>("[data-menu-panel]");
 
-  if (
-    menuButton instanceof HTMLButtonElement &&
-    menuPanel instanceof HTMLElement
-  ) {
-    const fastReplayWindow = 8000;
-    let lastClosedAt = 0;
-    let closeTimer = 0;
+  if (root instanceof HTMLDetailsElement && toggle && panel) {
+    let revision = 0;
+    let lastClosed = 0;
+    let outsidePress = false;
+    const expanded = () => toggle.getAttribute("aria-expanded") === "true";
+    const outside = (target: EventTarget | null) =>
+      target instanceof Node && !root.contains(target);
 
-    const clearPrintState = () => {
-      menuPanel
-        .querySelectorAll("[data-priority-print], [data-print-complete]")
-        .forEach((item) => {
-          if (item instanceof HTMLElement) {
-            delete item.dataset.priorityPrint;
-            delete item.dataset.printComplete;
-          }
-        });
+    const reset = () => {
+      revision++;
+      root.open = false;
+      panel.inert = true;
+      toggle.setAttribute("aria-expanded", "false");
+      delete root.dataset.closing;
+      delete root.dataset.replay;
+      delete root.dataset.printed;
+      outsidePress = false;
     };
 
-    const resetMenuState = () => {
-      menuPanel.hidden = true;
-      menuPanel.inert = true;
-      menuButton.setAttribute("aria-expanded", "false");
-      delete document.documentElement.dataset.menu;
-      delete menuPanel.dataset.state;
-      delete menuPanel.dataset.replay;
-      clearPrintState();
-    };
-
-    const prioritizePrint = (target: EventTarget | null) => {
-      if (!(target instanceof Element) || menuPanel.dataset.state !== "open") {
-        return;
+    const open = () => {
+      revision++;
+      if (!root.open) {
+        root.dataset.replay = Date.now() - lastClosed < 8000 ? "fast" : "full";
       }
-
-      const item = target.closest(".menu-item, .menu-child");
-
-      if (
-        item instanceof HTMLElement &&
-        menuPanel.contains(item) &&
-        !item.dataset.printComplete
-      ) {
-        item.dataset.priorityPrint = "";
-        window.setTimeout(() => {
-          if (item.dataset.priorityPrint === "") {
-            item.dataset.printComplete = "";
-            delete item.dataset.priorityPrint;
-          }
-        }, 160);
-      }
+      delete root.dataset.closing;
+      root.open = true;
+      panel.inert = false;
+      toggle.setAttribute("aria-expanded", "true");
     };
 
-    const closeMenu = ({ immediate = false } = {}) => {
-      window.clearTimeout(closeTimer);
-      if (menuPanel.contains(document.activeElement)) menuButton.focus();
-      menuPanel.inert = true;
-      menuButton.setAttribute("aria-expanded", "false");
-      delete document.documentElement.dataset.menu;
-      lastClosedAt = Date.now();
+    const close = (restoreFocus = false) => {
+      if (!expanded()) return;
+      if (restoreFocus) toggle.focus({ preventScroll: true });
+      panel.inert = true;
+      toggle.setAttribute("aria-expanded", "false");
+      root.dataset.closing = "";
+      lastClosed = Date.now();
 
-      if (immediate) {
-        resetMenuState();
-        return;
-      }
-
-      menuPanel.dataset.state = "closing";
-      closeTimer = window.setTimeout(() => {
-        if (menuPanel.dataset.state === "closing") {
-          resetMenuState();
-        }
-      }, 180);
-    };
-
-    const openMenu = () => {
-      const shouldReplayFast =
-        lastClosedAt > 0 && Date.now() - lastClosedAt < fastReplayWindow;
-
-      window.clearTimeout(closeTimer);
-      clearPrintState();
-      menuPanel.hidden = false;
-      menuPanel.inert = false;
-      menuPanel.dataset.replay = shouldReplayFast ? "fast" : "full";
-      menuButton.setAttribute("aria-expanded", "true");
-      document.documentElement.dataset.menu = "open";
-      window.requestAnimationFrame(() => {
-        if (menuButton.getAttribute("aria-expanded") === "true") {
-          menuPanel.dataset.state = "open";
-        }
+      // Keep the native disclosure open until its visible exit has finished.
+      // A reversal invalidates this completion, even across several quick clicks.
+      const closingRevision = ++revision;
+      const transitions = panel
+        .getAnimations()
+        .map((motion) => motion.finished);
+      Promise.allSettled(transitions).then(() => {
+        if (revision === closingRevision) reset();
       });
     };
 
-    menuButton.addEventListener("click", () => {
-      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-      isOpen ? closeMenu() : openMenu();
+    reset();
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      expanded() ? close() : open();
+    });
+    const finishPrint = () => {
+      root.dataset.printed = "";
+    };
+    panel.addEventListener("focusin", finishPrint);
+    panel.addEventListener("pointerover", finishPrint);
+    panel.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) close();
     });
 
-    menuPanel.addEventListener("pointerover", (event) => {
-      prioritizePrint(event.target);
+    // A pointer can move focus before its click is dispatched.
+    document.addEventListener("pointerdown", (event) => {
+      outsidePress = expanded() && outside(event.target);
     });
-
-    menuPanel.addEventListener(
-      "focus",
-      (event) => {
-        prioritizePrint(event.target);
-      },
-      true,
-    );
-
-    menuPanel.addEventListener("animationend", (event) => {
-      if (
-        event.animationName !== "print-link" ||
-        !(event.target instanceof Element)
-      ) {
-        return;
-      }
-
-      const item = event.target.closest(".menu-item, .menu-child");
-
-      if (item instanceof HTMLElement) {
-        item.dataset.printComplete = "";
-        delete item.dataset.priorityPrint;
-      }
+    document.addEventListener("pointercancel", () => {
+      outsidePress = false;
     });
-
-    menuPanel.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest("a")) {
-        closeMenu({ immediate: true });
-      }
-    });
-
     document.addEventListener("focusin", (event) => {
-      if (
-        menuButton.getAttribute("aria-expanded") === "true" &&
-        event.target instanceof Node &&
-        !menuPanel.contains(event.target) &&
-        event.target !== menuButton
-      ) {
-        closeMenu({ immediate: true });
-      }
+      if (outside(event.target) && !outsidePress) close();
     });
-
-    window.addEventListener("pagehide", () => {
-      resetMenuState();
-    });
-
-    window.addEventListener("pageshow", () => {
-      resetMenuState();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Escape" &&
-        menuButton.getAttribute("aria-expanded") === "true"
-      ) {
-        event.preventDefault();
-        closeMenu({ immediate: true });
-        menuButton.focus();
-      }
-    });
-
     document.addEventListener("click", (event) => {
-      if (
-        menuButton.getAttribute("aria-expanded") === "true" &&
-        event.target instanceof Node &&
-        !menuPanel.contains(event.target) &&
-        !menuButton.contains(event.target)
-      ) {
-        closeMenu();
+      outsidePress = false;
+      if (outside(event.target)) close(true);
+    });
+    document.addEventListener("keydown", (event) => {
+      outsidePress = false;
+      if (event.key === "Escape" && expanded()) {
+        event.preventDefault();
+        close(true);
       }
     });
+
+    matchMedia("(min-width: 80rem)").addEventListener("change", () => close());
+    window.addEventListener("hashchange", () => close());
+    window.addEventListener("popstate", () => close());
+    window.addEventListener("pagehide", reset);
+    window.addEventListener("pageshow", reset);
   }
 </script>
