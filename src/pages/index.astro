@@ -14,6 +14,8 @@ const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const domains = ["Mortgages", "Lending", "Banking", "Payments", "Insurance"];
+const bio =
+  "I build web applications across banking, lending, insurance, and payments. My full-stack experience informs my recent focus on frontend architecture, accessibility, design systems, content platforms, and the engineering practices that help teams build software effectively.";
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -41,40 +43,35 @@ const structuredData = {
   structuredData={structuredData}
   type="profile"
 >
-  <SiteHeader label={profile.name} />
-
-  <main id="content" tabindex="-1" class="page-shell">
-    <section class="hero" aria-labelledby="intro-title">
-      <div class="eyebrow">
-        <span>{profile.location}</span>
-        <span>{profile.role}</span>
-      </div>
-
-      <h1 id="intro-title">
-        {profile.summary}
-      </h1>
-
-      <div class="intro-copy">
-        <p class="lede">
-          I build web applications across banking, lending, insurance, and
-          payments. My full-stack experience informs my recent focus on frontend
-          architecture, accessibility, design systems, content platforms, and
-          the engineering practices that help teams build software effectively.
-        </p>
-      </div>
-
-      <ul class="domain-list" aria-label="Financial product experience">
-        {domains.map((domain) => <li>{domain}</li>)}
-      </ul>
-
-      <div class="actions">
-        <a class="button" href="mailto:dylansteele57@gmail.com"
-          >Start a conversation</a
-        >
-        <a class="button button-secondary" href={`${base}blog/`}
-          >Read my ramblings</a
-        >
-      </div>
-    </section>
-  </main>
+  <div class="landing" data-scroll-header>
+    <SiteHeader label="Portfolio" />
+    <main id="content" tabindex="-1" class="page-shell">
+      <section class="hero" aria-labelledby="intro-title">
+        <div class="eyebrow">
+          <h1 id="intro-title">{profile.name}</h1>
+          <span>{profile.role}</span>
+          <span>{profile.location}</span>
+        </div>
+        <p class="landing-position">{profile.summary}</p>
+        <div class="landing-bio">
+          <p class="lede">{bio}</p>
+          <ul class="domain-list" aria-label="Financial product experience">
+            {domains.map((domain) => <li>{domain}</li>)}
+          </ul>
+        </div>
+        <div class="actions" data-bottom-actions>
+          <a class="button" href="mailto:dylansteele57@gmail.com"
+            >Start a conversation</a
+          >
+          <a class="button button-secondary" href={`${base}blog/`}
+            >Read my ramblings</a
+          >
+        </div>
+      </section>
+    </main>
+  </div>
 </BaseLayout>
+
+<script>
+  import "../scripts/header-visibility";
+</script>

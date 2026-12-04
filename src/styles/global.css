@@ -1244,3 +1244,147 @@ h1 {
     color: var(--text) !important;
   }
 }
+
+/* Let the landing grid own the viewport minimum, including narrower scrollports. */
+body:has(> .landing) {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The header sizes the first row in normal flow, including its expanded menu. */
+.landing {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+
+.landing .page-shell {
+  width: 100%;
+  min-width: 0;
+  align-content: center;
+  padding-inline: max(var(--space-page), calc((100% - var(--max-width)) / 2));
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.landing .hero {
+  --landing-gap: clamp(0.875rem, 2.6vh, 2rem);
+  gap: var(--landing-gap);
+  min-width: 0;
+}
+
+.landing .eyebrow h1 {
+  font: inherit;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.landing-position {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, min(1.25rem + 5vw, 11vh), 6.65rem);
+  font-weight: 750;
+  line-height: 0.98;
+  color: var(--text);
+}
+
+.landing .lede {
+  max-width: 46rem;
+  font-size: clamp(1.04rem, 0.88rem + 0.4vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.landing .domain-list {
+  margin-block-start: var(--landing-gap);
+  padding-block: clamp(0.5rem, 1.4vh, 1rem);
+}
+
+@media screen and (max-width: 40rem),
+  screen and (max-width: 60rem) and (max-height: 32rem) {
+  .landing .page-shell {
+    align-content: stretch;
+    align-items: stretch;
+    padding-block: 1rem 0;
+  }
+
+  .landing .hero {
+    grid-template-rows: auto 1fr auto auto;
+    gap: clamp(0.75rem, 1.8vh, 1.25rem);
+  }
+
+  .landing .eyebrow h1 {
+    max-width: none;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, min(11vw, 5.5vh), 3.25rem);
+    line-height: 1.05;
+  }
+
+  .landing-position {
+    align-self: center;
+    font-size: clamp(2.1rem, min(12vw, 6vh), 4.25rem);
+  }
+
+  .landing .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem;
+    margin-inline: calc(-1 * var(--space-page));
+    padding: 0.625rem var(--space-page);
+    padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+
+  .landing .button {
+    min-block-size: max(44px, clamp(3rem, 7vh, 4rem));
+    max-width: 100%;
+    text-align: center;
+  }
+
+  html:has([data-scroll-header]) {
+    scroll-padding-block: var(--scroll-header-height, 0px)
+      var(--bottom-actions-height, 0px);
+  }
+
+  [data-scroll-header][data-sticky-header] > .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    align-self: start;
+    background: var(--bg);
+    transition: transform 140ms ease-out;
+  }
+
+  [data-scroll-header][data-header-hidden] > .site-header {
+    transform: translateY(-100%);
+  }
+
+  [data-scroll-header] > .site-header:focus-within,
+  [data-scroll-header] > .site-header:has(details[open]) {
+    transform: none;
+    transition: none;
+  }
+
+  [data-scroll-header][data-sticky-actions] > main [data-bottom-actions] {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+
+@media screen and (max-height: 32rem) {
+  .landing-position {
+    max-width: 28ch;
+  }
+}
+
+@media print {
+  .landing {
+    display: block;
+    min-height: 0;
+  }
+  .landing .page-shell {
+    padding: 0;
+  }
+}
