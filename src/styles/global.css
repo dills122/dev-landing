@@ -1339,19 +1339,61 @@ body:has(> .landing) {
 
 @media screen and (max-width: 40rem),
   screen and (max-width: 60rem) and (max-height: 32rem) {
+  .landing .page-shell {
+    align-content: stretch;
+    align-items: stretch;
+    padding-block: 1rem clamp(1rem, 3vh, 2rem);
+  }
+
+  .landing .hero {
+    grid-template-rows: auto 1fr auto auto;
+    gap: clamp(0.75rem, 1.8vh, 1.25rem);
+  }
+
+  .landing .eyebrow h1 {
+    max-width: none;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, min(11vw, 5.5vh), 3.25rem);
+    line-height: 1.05;
+  }
+
+  .landing-position {
+    align-self: center;
+    font-size: clamp(2.1rem, min(12vw, 6vh), 4.25rem);
+  }
+
   .landing div.landing-bio {
     display: none;
   }
 
   .landing details.landing-bio {
     display: block;
+    background: transparent;
   }
 
   .landing .landing-bio .lede {
     margin-block-start: var(--landing-gap);
   }
 
+  .landing .landing-bio summary {
+    width: 100%;
+    min-block-size: max(44px, 2.85rem);
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text);
+  }
+
+  .landing .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem;
+    padding: 0;
+  }
+
   .landing .button {
+    min-block-size: max(44px, clamp(3rem, 7vh, 4rem));
     max-width: 100%;
     text-align: center;
   }
