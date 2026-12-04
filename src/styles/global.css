@@ -316,7 +316,8 @@ h1 {
 }
 
 .menu-root {
-  --menu-motion: 160ms ease;
+  --menu-easing: ease;
+  --menu-motion: 160ms var(--menu-easing);
 
   position: relative;
   padding: 0;
@@ -401,7 +402,7 @@ h1 {
   display: none;
 }
 
-.menu-root[data-closing] .menu-panel {
+.menu-root[data-fading] .menu-panel {
   opacity: 0;
   transform: translateY(-0.35rem) scale(0.99);
   pointer-events: none;
@@ -468,49 +469,25 @@ h1 {
   content: "./ " / "";
 }
 
-/* Opposing translations reveal stationary letters one character at a time. */
+/* Clip the text with equal and opposite translations. Only the decorative
+   spans move. The anchor keeps its full hit area throughout the reveal. */
 .menu-print {
   display: inline-flex;
   overflow: hidden;
+  --end-position: calc(var(--item-index) + 4);
+  --clip: clamp(
+    0%,
+    calc(
+      (var(--end-position) - var(--menu-position, var(--end-position))) * 25%
+    ),
+    100%
+  );
+  transform: translateX(calc(-1 * var(--clip)));
 }
 
 .menu-print > span {
+  transform: translateX(var(--clip));
   border-inline-end: 1px solid var(--accent);
-}
-
-.menu-root[open] .menu-print,
-.menu-root[open] .menu-print > span {
-  --print-from: -100%;
-  animation: menu-print 400ms steps(var(--chars)) backwards;
-  animation-delay: calc(45ms + var(--item-index) * 95ms);
-}
-
-.menu-root[open] .menu-print > span {
-  --print-from: 100%;
-}
-
-.menu-root[data-replay="fast"] .menu-print,
-.menu-root[data-replay="fast"] .menu-print > span {
-  animation-duration: 240ms;
-  animation-delay: calc(30ms + var(--item-index) * 55ms);
-}
-
-.menu-root[data-printed] .menu-print,
-.menu-root[data-printed] .menu-print > span {
-  animation: none;
-}
-
-@keyframes menu-print {
-  from {
-    transform: translateX(var(--print-from));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-root[open] .menu-print,
-  .menu-root[open] .menu-print > span {
-    animation: none;
-  }
 }
 
 .blog-shell {

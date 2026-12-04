@@ -76,7 +76,7 @@ let menuLineIndex = 0;
               return (
                 <li
                   class:list={["menu-item", { "has-children": item.children }]}
-                  style={`--item-index: ${lineIndex}; --chars: ${item.label.length}`}
+                  style={`--item-index: ${lineIndex}`}
                 >
                   {item.href ? (
                     <a href={item.href}>
@@ -99,7 +99,7 @@ let menuLineIndex = 0;
                         return (
                           <li
                             class="menu-child"
-                            style={`--item-index: ${childLineIndex}; --chars: ${child.label.length}`}
+                            style={`--item-index: ${childLineIndex}`}
                           >
                             <a href={child.href}>
                               <span class="menu-print">
@@ -127,33 +127,95 @@ let menuLineIndex = 0;
   const panel = root?.querySelector<HTMLElement>("[data-menu-panel]");
 
   if (root instanceof HTMLDetailsElement && toggle && panel) {
+    // Each label starts one unit after the previous and types over four units.
+    const end = panel.querySelectorAll(".menu-print").length - 1 + 4;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let position = 0;
+    let frame = 0;
+    let accelerated = false;
     let revision = 0;
-    let lastClosed = 0;
     let outsidePress = false;
     const expanded = () => toggle.getAttribute("aria-expanded") === "true";
     const outside = (target: EventTarget | null) =>
       target instanceof Node && !root.contains(target);
 
+    const paint = (value: number) => {
+      position = value;
+      panel.style.setProperty("--menu-position", String(value));
+    };
+
+    // Only the shared transform progress changes on a frame. Reversals start
+    // at the last painted position without measuring any label or hit area.
+    const play = (
+      target: number,
+      duration: number,
+      initialSlope = 1,
+      finished?: () => void,
+    ) => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      const from = position;
+      if (motion.matches || duration === 0 || from === target) {
+        paint(target);
+        finished?.();
+        return;
+      }
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
+        const smooth = t * t * (3 - 2 * t);
+        paint(
+          from +
+            (target - from) * (initialSlope * t + (1 - initialSlope) * smooth),
+        );
+        if (t < 1) frame = requestAnimationFrame(tick);
+        else {
+          frame = 0;
+          finished?.();
+        }
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
     const reset = () => {
       revision++;
+      cancelAnimationFrame(frame);
+      frame = 0;
       root.open = false;
       panel.inert = true;
       toggle.setAttribute("aria-expanded", "false");
       delete root.dataset.closing;
-      delete root.dataset.replay;
-      delete root.dataset.printed;
+      delete root.dataset.fading;
+      paint(0);
       outsidePress = false;
     };
 
     const open = () => {
       revision++;
-      if (!root.open) {
-        root.dataset.replay = Date.now() - lastClosed < 8000 ? "fast" : "full";
-      }
+      accelerated = false;
+      if (!root.open) paint(0);
       delete root.dataset.closing;
+      delete root.dataset.fading;
       root.open = true;
       panel.inert = false;
       toggle.setAttribute("aria-expanded", "true");
+      play(end, (end - position) * 100);
+    };
+
+    const accelerate = (event: Event) => {
+      if (!expanded() || accelerated || !frame) return;
+      if (
+        !(
+          event.target instanceof Element &&
+          event.target.closest("a, .menu-label")
+        )
+      )
+        return;
+      const remaining = (end - position) * 100;
+      if (remaining <= 210) return;
+      accelerated = true;
+      // Match normal typing speed at the join, then ease through the remainder.
+      play(end, 210, 210 / remaining);
     };
 
     const close = (restoreFocus = false) => {
@@ -162,29 +224,34 @@ let menuLineIndex = 0;
       panel.inert = true;
       toggle.setAttribute("aria-expanded", "false");
       root.dataset.closing = "";
-      lastClosed = Date.now();
-
-      // Keep the native disclosure open until its visible exit has finished.
-      // A reversal invalidates this completion, even across several quick clicks.
       const closingRevision = ++revision;
-      const transitions = panel
-        .getAnimations()
-        .map((motion) => motion.finished);
-      Promise.allSettled(transitions).then(() => {
-        if (revision === closingRevision) reset();
+      play(0, 260 * (position / end), 1, () => {
+        root.dataset.fading = "";
+        const transitions = panel
+          .getAnimations()
+          .map((animation) => animation.finished);
+        Promise.allSettled(transitions).then(() => {
+          if (revision === closingRevision) reset();
+        });
       });
     };
 
+    motion.addEventListener("change", () => {
+      if (motion.matches) expanded() ? play(end, 0) : reset();
+    });
+    for (const type of [
+      "pointerover",
+      "focusin",
+      "pointerdown",
+      "touchstart",
+    ]) {
+      panel.addEventListener(type, accelerate, { passive: true });
+    }
     reset();
     toggle.addEventListener("click", (event) => {
       event.preventDefault();
       expanded() ? close() : open();
     });
-    const finishPrint = () => {
-      root.dataset.printed = "";
-    };
-    panel.addEventListener("focusin", finishPrint);
-    panel.addEventListener("pointerover", finishPrint);
     panel.addEventListener("click", (event) => {
       if (event.target instanceof Element && event.target.closest("a")) close();
     });
