@@ -1323,26 +1323,12 @@ body:has(> .landing) {
   padding-block: clamp(0.5rem, 1.4vh, 1rem);
 }
 
-.landing details.landing-bio {
-  display: none;
-}
-
-.landing .landing-bio summary {
-  width: fit-content;
-  min-height: 1.75rem;
-  padding: 0.2rem 0;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-}
-
 @media screen and (max-width: 40rem),
   screen and (max-width: 60rem) and (max-height: 32rem) {
   .landing .page-shell {
     align-content: stretch;
     align-items: stretch;
-    padding-block: 1rem clamp(1rem, 3vh, 2rem);
+    padding-block: 1rem 0;
   }
 
   .landing .hero {
@@ -1362,40 +1348,51 @@ body:has(> .landing) {
     font-size: clamp(2.1rem, min(12vw, 6vh), 4.25rem);
   }
 
-  .landing div.landing-bio {
-    display: none;
-  }
-
-  .landing details.landing-bio {
-    display: block;
-    background: transparent;
-  }
-
-  .landing .landing-bio .lede {
-    margin-block-start: var(--landing-gap);
-  }
-
-  .landing .landing-bio summary {
-    width: 100%;
-    min-block-size: max(44px, 2.85rem);
-    padding: 0.65rem 0.85rem;
-    background: var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: var(--text);
-  }
-
   .landing .actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: 0.5rem;
-    padding: 0;
+    margin-inline: calc(-1 * var(--space-page));
+    padding: 0.625rem var(--space-page);
+    padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
   }
 
   .landing .button {
     min-block-size: max(44px, clamp(3rem, 7vh, 4rem));
     max-width: 100%;
     text-align: center;
+  }
+
+  html:has([data-scroll-header]) {
+    scroll-padding-block: var(--scroll-header-height, 0px)
+      var(--bottom-actions-height, 0px);
+  }
+
+  [data-scroll-header][data-sticky-header] > .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    align-self: start;
+    background: var(--bg);
+    transition: transform 140ms ease-out;
+  }
+
+  [data-scroll-header][data-header-hidden] > .site-header {
+    transform: translateY(-100%);
+  }
+
+  [data-scroll-header] > .site-header:focus-within,
+  [data-scroll-header] > .site-header:has(details[open]) {
+    transform: none;
+    transition: none;
+  }
+
+  [data-scroll-header][data-sticky-actions] > main [data-bottom-actions] {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
   }
 }
 

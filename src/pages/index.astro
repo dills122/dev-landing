@@ -43,7 +43,7 @@ const structuredData = {
   structuredData={structuredData}
   type="profile"
 >
-  <div class="landing">
+  <div class="landing" data-scroll-header>
     <SiteHeader label="Portfolio" />
     <main id="content" tabindex="-1" class="page-shell">
       <section class="hero" aria-labelledby="intro-title">
@@ -53,20 +53,13 @@ const structuredData = {
           <span>{profile.location}</span>
         </div>
         <p class="landing-position">{profile.summary}</p>
-        {
-          (["div", "details"] as const).map((Container) => (
-            <Container class="landing-bio">
-              {Container === "details" && <summary>More about me</summary>}
-              <p class="lede">{bio}</p>
-              <ul class="domain-list" aria-label="Financial product experience">
-                {domains.map((domain) => (
-                  <li>{domain}</li>
-                ))}
-              </ul>
-            </Container>
-          ))
-        }
-        <div class="actions">
+        <div class="landing-bio">
+          <p class="lede">{bio}</p>
+          <ul class="domain-list" aria-label="Financial product experience">
+            {domains.map((domain) => <li>{domain}</li>)}
+          </ul>
+        </div>
+        <div class="actions" data-bottom-actions>
           <a class="button" href="mailto:dylansteele57@gmail.com"
             >Start a conversation</a
           >
@@ -78,3 +71,7 @@ const structuredData = {
     </main>
   </div>
 </BaseLayout>
+
+<script>
+  import "../scripts/header-visibility";
+</script>
