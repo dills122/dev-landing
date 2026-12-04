@@ -7,6 +7,7 @@ if (shell && header && typeof ResizeObserver !== "undefined") {
   const viewport = window.visualViewport;
   const actions = shell.querySelector<HTMLElement>("[data-bottom-actions]");
   const menu = header.querySelector("details");
+  const panel = menu?.querySelector<HTMLElement>("[data-menu-panel]");
   const compact = matchMedia(
     "(max-width: 40rem), (max-width: 60rem) and (max-height: 32rem)",
   );
@@ -25,7 +26,15 @@ if (shell && header && typeof ResizeObserver !== "undefined") {
       root.clientHeight,
       viewport?.height ?? root.clientHeight,
     );
-    const headerHeight = header.offsetHeight;
+    // In landscape the open panel can extend below the header's own box.
+    const headerHeight =
+      menu?.open && panel
+        ? Math.max(
+            header.offsetHeight,
+            panel.getBoundingClientRect().bottom -
+              header.getBoundingClientRect().top,
+          )
+        : header.offsetHeight;
     const barHeight = actions?.offsetHeight ?? 0;
     // A menu that fits stays pinned open. An oversized menu scrolls with the document.
     const stickyHeader =
@@ -96,6 +105,7 @@ if (shell && header && typeof ResizeObserver !== "undefined") {
   compact.addEventListener("change", measure);
   const observer = new ResizeObserver(measure);
   observer.observe(header);
+  if (panel) observer.observe(panel);
   if (actions) observer.observe(actions);
   measure();
 }
